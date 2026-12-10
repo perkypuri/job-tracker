@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ApplicationForm from './components/ApplicationForm';
 import ApplicationList from './components/ApplicationList';
 import FilterBar from './components/FilterBar';
@@ -18,20 +18,26 @@ function App() {
   const [filter, setFilter] = useState('');
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(''); // failed to load the list
+  const [error, setError] = useState('');         // failed delete / status change
 
-  // Load the list and stats together; re-runs whenever the filter changes
+  // Counts requests so only the newest response is used (fixes filter race condition)
+  const latestRequest = useRef(0);
+
   const loadData = useCallback(async () => {
+    const requestId = ++latestRequest.current;
     setLoading(true);
-    setError('');
+    setLoadError('');
     try {
       const [apps, statsData] = await Promise.all([getApplications(filter), getStats()]);
+      if (requestId !== latestRequest.current) return; // an older request, ignore it
       setApplications(apps);
       setStats(statsData);
     } catch (err) {
-      setError(err.message);
+      if (requestId !== latestRequest.current) return;
+      setLoadError(err.message);
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   }, [filter]);
 
@@ -52,6 +58,7 @@ function App() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this application?')) return;
+    setError('');
     try {
       await deleteApplication(id);
       if (editing?._id === id) setEditing(null);
@@ -62,12 +69,35 @@ function App() {
   };
 
   const handleStatusChange = async (id, status) => {
+    setError('');
     try {
       await updateApplication(id, { status });
       await loadData();
     } catch (err) {
       setError(err.message);
     }
+  };
+
+  const renderList = () => {
+    if (loading) {
+      return <div className="card empty">Loading...</div>;
+    }
+    if (loadError) {
+      return (
+        <div className="card empty">
+          <p className="field-error">Couldn't load applications: {loadError}</p>
+          <button className="btn" onClick={loadData} style={{ marginTop: 12 }}>Retry</button>
+        </div>
+      );
+    }
+    return (
+      <ApplicationList
+        applications={applications}
+        onEdit={setEditing}
+        onDelete={handleDelete}
+        onStatusChange={handleStatusChange}
+      />
+    );
   };
 
   return (
@@ -90,16 +120,7 @@ function App() {
 
         <section>
           <FilterBar value={filter} onChange={setFilter} />
-          {loading ? (
-            <div className="card empty">Loading...</div>
-          ) : (
-            <ApplicationList
-              applications={applications}
-              onEdit={setEditing}
-              onDelete={handleDelete}
-              onStatusChange={handleStatusChange}
-            />
-          )}
+          {renderList()}
         </section>
       </div>
     </div>

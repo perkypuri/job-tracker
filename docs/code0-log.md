@@ -22,3 +22,11 @@
 - **What I verified myself:** I followed each step through my own files (server.js → applicationRoutes.js → applicationController.js → Application.js → errorHandler.js) and confirmed the status codes in Postman: 201 on success, 400 on validation errors and missing body.
 - **Final outcome:** Confirmed the architecture works as intended. I used this flow for the README architecture section.
 - **Screenshot:** screenshots/code0-task3.png, screenshots/code0-task3-graph.png
+
+
+## Task 4: Reviewing frontend code for bugs
+- **What I asked Code0:** Review ApplicationForm.jsx and App.jsx for bugs, edge cases, and React best-practice issues.
+- **How it helped:** It found 4 issues: the date field could be submitted empty, the date uses UTC instead of local time, fast filter clicks could show old results, and a loading failure looked like an empty list.
+- **What I verified myself:** After the fix, I cleared the date and clicked Add, and the form showed "Applied date is required". I stopped the backend and refreshed, and the app showed a load error with a Retry button instead of "No applications yet". I kept the UTC date on purpose, because the backend also uses UTC, and noted it as a known limitation.
+- **Final outcome:** Fixed 3 of the 4 issues (required date, ignoring old responses, separate load-error state). Kept the UTC date as a known limitation.
+- **Screenshot:** screenshots/code0-task4.png, screenshots/ui-date-required.png

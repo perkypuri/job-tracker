@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { STATUSES } from '../constants';
 
-// UTC date, matching how the backend compares dates (avoids a "future date" error after midnight IST)
+// UTC date, matching how the backend compares dates.
+// Known limitation: between 00:00 and 05:30 IST this is still "yesterday".
 const today = () => new Date().toISOString().slice(0, 10);
 
 const emptyForm = () => ({
@@ -45,7 +46,11 @@ const ApplicationForm = ({ editing, onSubmit, onCancel }) => {
     const newErrors = {};
     if (!form.company.trim()) newErrors.company = 'Company is required';
     if (!form.role.trim()) newErrors.role = 'Role is required';
-    if (form.appliedDate > today()) newErrors.appliedDate = 'Date cannot be in the future';
+    if (!form.appliedDate) {
+      newErrors.appliedDate = 'Applied date is required'; // fix from Code0 review
+    } else if (form.appliedDate > today()) {
+      newErrors.appliedDate = 'Date cannot be in the future';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -99,8 +104,15 @@ const ApplicationForm = ({ editing, onSubmit, onCancel }) => {
       </div>
 
       <div className="field">
-        <label htmlFor="appliedDate">Applied Date</label>
-        <input id="appliedDate" type="date" name="appliedDate" value={form.appliedDate} max={today()} onChange={handleChange} />
+        <label htmlFor="appliedDate">Applied Date *</label>
+        <input
+          id="appliedDate"
+          type="date"
+          name="appliedDate"
+          value={form.appliedDate}
+          max={today()}
+          onChange={handleChange}
+        />
         {errors.appliedDate && <span className="field-error">{errors.appliedDate}</span>}
       </div>
 
