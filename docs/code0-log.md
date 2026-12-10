@@ -7,3 +7,18 @@
 - **What I verified myself:** I checked that `default` does not apply when status is explicitly `null`, so making it required is a real fix. I rejected `minlength: 1` because `trim` + `required` already rejects whitespace-only input (tested in Phase 2). I rejected the `user` reference because the app has no authentication.
 - **Final outcome:** Added 4 of the suggestions to the model and noted `runValidators` for the update API. Skipped the rest as redundant or out of scope.
 - **Screenshot:** screenshots/code0-task1.png
+
+
+## Task 2: Debugging a 500 error on POST
+- **What I asked Code0:** Why POST /api/applications returns 500 instead of 400 when the body is missing, with the stack trace.
+- **How it helped:** It traced the crash to Object.entries(undefined) in pickAllowedFields (Express 5 leaves req.body undefined without a JSON body) and suggested validating the body shape before using it. It also pointed out that PUT had the same gap and could silently accept an empty update.
+- **What I verified myself:** I compared it with a simpler fix (`body || {}`) and chose Code0's approach because it returns a clearer error and also covers the PUT case. I tested missing body, array body, empty update, and unknown-field update in Postman, and all returned 400.
+- **Final outcome:** Added an isJsonObject check to POST and PUT, and a "No valid fields to update" check to PUT. The 500 error is gone.
+- **Screenshot:** screenshots/code0-task2.png
+
+## Task 3: Understanding the backend request flow
+- **What I asked Code0:** Explain the request flow from server.js to the database for POST /api/applications. I also used the Graph view to see how files connect.
+- **How it helped:** It traced the full path: startup and DB connection, CORS and JSON middleware, the router, the controller's body check and field whitelist, Mongoose validation and save, and the central error handler.
+- **What I verified myself:** I followed each step through my own files (server.js → applicationRoutes.js → applicationController.js → Application.js → errorHandler.js) and confirmed the status codes in Postman: 201 on success, 400 on validation errors and missing body.
+- **Final outcome:** Confirmed the architecture works as intended. I used this flow for the README architecture section.
+- **Screenshot:** screenshots/code0-task3.png

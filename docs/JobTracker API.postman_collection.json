@@ -1,0 +1,136 @@
+{
+  "info": {
+    "_postman_id": "d508454a-68b8-4bb9-9e2a-f3f93eea85ae",
+    "name": "JobTracker API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "42964188"
+  },
+  "item": [
+    {
+      "name": "Create Application",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"company\": \"Frigga Cloud Labs\", \r\n\"role\": \"Testing Intern\", \r\n\"status\": \"Applied\",\r\n \"notes\": \"MERN take-home task\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/applications/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "applications",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Bad Request",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"role\": \"SDE Intern\", \"status\": \"Rejected\", \"appliedDate\": \"2026-11-20\" }"
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/applications/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "applications",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/applications?status=Interview",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "applications"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Interview"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ID Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/applications/000000000000000000000000",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "applications",
+            "000000000000000000000000"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get application",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/applications/6b1a534babdf1e66a8341d6a",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "applications",
+            "6b1a534babdf1e66a8341d6a"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
