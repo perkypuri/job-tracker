@@ -21,4 +21,4 @@
 - **How it helped:** It traced the full path: startup and DB connection, CORS and JSON middleware, the router, the controller's body check and field whitelist, Mongoose validation and save, and the central error handler.
 - **What I verified myself:** I followed each step through my own files (server.js → applicationRoutes.js → applicationController.js → Application.js → errorHandler.js) and confirmed the status codes in Postman: 201 on success, 400 on validation errors and missing body.
 - **Final outcome:** Confirmed the architecture works as intended. I used this flow for the README architecture section.
-- **Screenshot:** screenshots/code0-task3.png
+- **Screenshot:** screenshots/code0-task3.png, screenshots/code0-task3-graph.png
