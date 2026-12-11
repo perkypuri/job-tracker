@@ -20,7 +20,7 @@ During placement season it is easy to lose track of where you have applied, whic
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite 5, plain CSS |
+| Frontend | React, Vite 5, plain CSS |
 | Backend | Node.js 20, Express 5 |
 | Database | MongoDB, Mongoose 8 |
 | Tooling | Docker, Docker Compose, Nginx, Postman, Git |
@@ -196,9 +196,9 @@ Docker setup details:
 
 ### API tests (Postman)
 
-The Postman collection at `docs/job-tracker.postman_collection.json` covers success and error cases for every endpoint. Import it into Postman and run it with the backend running.
+The Postman collection at `docs/job-tracker.postman_collection.json` contains the main API requests. Import it into Postman and send the requests with the backend running. Requests that use an `:id` need an `_id` from a create response pasted into the URL.
 
-Cases covered include: creating applications, missing and whitespace-only company, future dates, invalid statuses on create and update, filtering, invalid filters, stats, get by ID, malformed and non-existent IDs, unknown routes, and deleting an already-deleted application.
+Cases covered include creating applications, validation errors, filtering, and invalid or non-existent IDs. During development I also tested future dates, invalid statuses on update, stats, unknown routes, and deleting an already-deleted application.
 
 ### Manual UI testing
 
@@ -232,11 +232,11 @@ Code0's Graph view was also useful for checking that the backend layers depend o
 
 | # | Task | What Code0 did | What I verified and decided |
 |---|---|---|---|
-| 1 | Data model review | Suggested a future-date check, making `status` required, an index, and `runValidators` on updates | Kept 4 suggestions. Rejected `minlength` as redundant and proved it by sending a whitespace-only company (got 400). Skipped the user reference since there is no auth |
-| 2 | Debugging a 500 error | Traced the crash to `Object.entries(undefined)` (Express 5 leaves `req.body` undefined without a JSON body) and spotted the same gap in PUT | Chose its body-shape check over my simpler fallback because it gives a clearer error and also fixes the silent empty update. Tested both cases in Postman |
+| 1 | Data model review | Suggested a future-date check, making `status` required, an index, and `runValidators` on updates | Kept 4 suggestions. Rejected `minlength` as redundant, since `trim` + `required` already rejects a whitespace-only company with a 400. Skipped the user reference since there is no auth |
+| 2 | Debugging a 500 error | Traced the crash to `Object.entries(undefined)` (Express 5 leaves `req.body` undefined without a JSON body) and spotted the same gap in PUT | Chose its body-shape check over a simpler fallback (`body || {}`) because it gives a clearer error and also fixes the silent empty update. Tested both cases in Postman |
 | 3 | Understanding the request flow | Explained the path from `server.js` to MongoDB and showed the module graph | Followed each step through my own files and confirmed the status codes in Postman |
 | 4 | Frontend review | Found 4 issues: empty date, stale filter responses, misleading empty state on load failure, and UTC date handling | Fixed 3. Kept the UTC date on purpose and documented it as a limitation |
-| 5 | Docker review | Flagged open ports, `.env` files entering images, a hardcoded API URL, and missing DB readiness | Applied all 4 (auth listed as a limitation). Fixed the healthcheck timeout after it failed on the first run, and added a non-root user myself |
+| 5 | Docker review | Flagged open ports, `.env` files entering images, a hardcoded API URL, and missing DB readiness | Applied all 4 (auth listed as a limitation). Fixed the healthcheck timeout after it failed on the first run, and also added a non-root user |
 
 Full details, including screenshots of each interaction, are in [docs/code0-log.md](docs/code0-log.md).
 
