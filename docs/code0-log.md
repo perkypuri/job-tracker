@@ -30,3 +30,12 @@
 - **What I verified myself:** After the fix, I cleared the date and clicked Add, and the form showed "Applied date is required". I stopped the backend and refreshed, and the app showed a load error with a Retry button instead of "No applications yet". I kept the UTC date on purpose, because the backend also uses UTC, and noted it as a known limitation.
 - **Final outcome:** Fixed 3 of the 4 issues (required date, ignoring old responses, separate load-error state). Kept the UTC date as a known limitation.
 - **Screenshot:** screenshots/code0-task4.png, screenshots/ui-date-required.png
+
+
+
+## Task 5: Reviewing the Docker setup
+- **What I asked Code0:** Review my Dockerfiles and docker-compose.yml for mistakes, security issues, or best-practice improvements.
+- **How it helped:** It flagged 4 issues: the API port was exposed on all network interfaces, .env variants could be copied into images, the API URL was hardcoded, and the server could start before MongoDB was ready.
+- **What I verified myself:** I confirmed the API has no authentication, so I bound the ports to 127.0.0.1 and listed auth as a known limitation instead of building it. I checked that the mongo:7 image includes mongosh for the healthcheck. I also noticed the server container ran as root and switched it to the built-in non-root `node` user, which Code0 had not mentioned. I then ran `docker compose up --build` and tested add, edit, filter, and delete at localhost:3000.
+- **Final outcome:** Added a Mongo healthcheck with `service_healthy`, local-only port bindings, stricter .dockerignore rules, a configurable API URL, and a non-root user for the server.
+- **Screenshot:** screenshots/code0-task5.png ,screenshots/docker-running.png
